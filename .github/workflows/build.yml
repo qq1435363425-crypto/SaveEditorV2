@@ -28,6 +28,24 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix Java and Kotlin target
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project/app/build.gradle")
+          s = p.read_text()
+          patch = """    compileOptions {
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
+            }
+            kotlinOptions {
+                jvmTarget = '17'
+            }
+          """
+          s = s.replace("    defaultConfig {", patch + "    defaultConfig {", 1)
+          p.write_text(s)
+          PY
+          
       - name: Build APK
         run: gradle -p project assembleDebug
 
